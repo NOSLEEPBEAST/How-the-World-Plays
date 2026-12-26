@@ -36,7 +36,7 @@ How each chapter file relates to the SQL (checked against a PostgreSQL 16 table 
 
 | Attribute | Value |
 | --- | --- |
-| Source | VGChartz, 2024 file (download URL not recorded in the repository) |
+| Source | VGChartz, 2024 file |
 | Rows | 64,016 (39,798 distinct titles; one row per title and platform) |
 | Release dates | 1971-2024; 7,051 rows have no release date |
 | Rows with sales figures | 18,922 (29.6%) |
@@ -124,7 +124,7 @@ The `.csv.csv` double extension is intentional: the Tableau workbook references 
 * **Chapter 3 `launch_year`.** In the chapter 3 file, `launch_year` is the earliest release year found for each console in the dataset. For PS (1986), PS3 (2000) and Wii (2000) it differs from the first year with sales (1994, 2006 and 2006): those rows come from titles with dates such as 1986-01-01 or 2000-12-31 that precede the real launch. Charts that use `launch_year` for those three consoles inherit that offset.
 * **Chapter 3 coverage.** It includes nine consoles, not every platform in the dataset.
 * **Association, not causation.** The critic-score and sales figures describe a relationship; they do not explain it.
-* **Texts written outside this README.** The case study PDF, the dashboard texts and the screenshots were produced separately. Where they word a finding more broadly than this README (for example about "the industry", Shooter in Western markets or console generations), the figures calculated here from the CSV files apply.
+* **Supporting materials.** The case study PDF, dashboard text and screenshots were created separately. Their descriptions may use broader wording than the findings verified against the repository data. The figures and interpretations in this README reflect the analysis documented here.
 
 ## Author
 
