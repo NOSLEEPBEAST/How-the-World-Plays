@@ -1,3 +1,4 @@
+
 # How the World Plays
 
 ### Video game sales by region, genre, console and publisher
@@ -20,7 +21,7 @@ Everything in this README describes the **dataset**, not the whole industry: sal
 | --- | --- | --- | --- | --- |
 | 1 | Which year records the highest sales in the dataset, and how does that compare with release volume? | `sql/01_chapter1_golden_era.sql` | `chapter1_timeline.csv.csv` (sales and titles by release year); the sales timeline also reads `video_games_processed.csv.csv` directly | Chapter 1 - Games Released, Chapter 1 - Sales Timeline |
 | 2 | How do gaming preferences differ across global regions? | `sql/02_chapter2_regional_preferences.sql` | `chapter2_regional_heatmap.csv.csv` | Chapter 2 - Heatmap |
-| 3 | How did console generations reshape player behavior? | `sql/03_chapter3_console_generations.sql` | `chapter3_console_generations.csv.csv` | Chapter 3 - Stacked Area Chart |
+| 3 | How did sales evolve across console generations? | `sql/03_chapter3_console_generations.sql` | `chapter3_console_generations.csv.csv` | Chapter 3 - Stacked Area Chart |
 | 4 | Do all successful publishers follow the same strategy? | `sql/04_chapter4_publishers.sql` | `chapter4_publisher_landscape.csv.csv` | Chapter 4 - Publisher Landscape |
 | 5 | Do great games always become best-selling games? | `sql/05_chapter5_critics_vs_sales.sql` | `chapter5_critic_vs_sales.csv.csv` | Chapter 5 - Critical Acclaim vs Commercial Success |
 
@@ -28,9 +29,9 @@ How each chapter file relates to the SQL (checked against a PostgreSQL 16 table 
 
 * **Chapter 1:** the two queries in the SQL file (sales by release year, titles by release year) give the values in `chapter1_timeline.csv.csv`.
 * **Chapter 2:** the query gives each genre's share of North America, Japan, Europe & Africa and rest-of-world sales. The CSV holds the same figures in long format (genre, region, market share).
-* **Chapter 3:** `chapter3_console_generations.csv.csv` holds total sales by console and release year (`market_year`) for nine consoles: PS, PS2, PS3, PS4, XB, X360, XOne, GC and Wii. Its 96 rows match the sum of `total_sales` by console and release year, so the data behind this chapter is sales over time per console; it contains no genre or player-behavior measures. **No query in `sql/03...` produces this file**; the three queries there give best-selling genre by console, total sales by console and number of titles by console.
+* **Chapter 3:** `chapter3_console_generations.csv.csv` holds total sales by console and release year (`market_year`) for nine consoles: PS, PS2, PS3, PS4, XB, X360, XOne, GC and Wii. Its 96 rows match the sum of `total_sales` by console and release year. The final query in `sql/03_chapter3_console_generations.sql` generates this file. The other three queries cover best-selling genre by console, total sales by console and number of titles by console.
 * **Chapter 4:** the file holds the 20 publishers with the highest total sales among those with at least 20 titles with sales data (first query of the SQL file). The second query (publisher quality overview) has no CSV.
-* **Chapter 5:** the file holds the titles with a critic score and at least 1 million copies sold (762 rows). That `total_sales >= 1` filter is not in the first query of the SQL file, which returns all 4,126 titles with both values. The other three queries (blockbuster masterpieces, critical darlings, Pearson correlation) have no CSV.
+* **Chapter 5:** `chapter5_critic_vs_sales.csv.csv` holds the 762 titles with a critic score and at least 1 million copies sold. The final query in `sql/05_chapter5_critics_vs_sales.sql` applies the `total_sales >= 1` filter and generates this file. The other four queries cover critic scores versus sales, blockbuster masterpieces, critical darlings and Pearson correlation.
 
 ## Dataset
 
@@ -70,14 +71,18 @@ How-the-World-Plays/
 |   |   +-- vg_data_dictionary.csv            description of the 14 fields
 |   +-- processed/
 |       +-- video_games_processed.csv.csv     full dataset, semicolon-separated
-|       +-- chapter1_timeline.csv.csv         chapter 1 data
-|       +-- chapter2_regional_heatmap.csv.csv chapter 2 data
+|       +-- chapter1_timeline.csv.csv          chapter 1 data
+|       +-- chapter2_regional_heatmap.csv.csv  chapter 2 data
 |       +-- chapter3_console_generations.csv.csv  chapter 3 data
 |       +-- chapter4_publisher_landscape.csv.csv  chapter 4 data
-|       +-- chapter5_critic_vs_sales.csv.csv  chapter 5 data
+|       +-- chapter5_critic_vs_sales.csv.csv   chapter 5 data
 |
 +-- sql/
-|   +-- 01_chapter1_golden_era.sql            ... one file per chapter (01 to 05)
+|   +-- 01_chapter1_golden_era.sql
+|   +-- 02_chapter2_regional_preferences.sql
+|   +-- 03_chapter3_console_generations.sql
+|   +-- 04_chapter4_publishers.sql
+|   +-- 05_chapter5_critics_vs_sales.sql
 |
 +-- tableau/twb/
 |   +-- How the World Plays.twb               Tableau workbook (6 worksheets, 1 dashboard)
@@ -106,12 +111,12 @@ The `.csv.csv` double extension is intentional: the Tableau workbook references 
 
 **Explorable with the files included:** screenshots, case study PDF, workbook, data and SQL.
 
-**The SQL can be run only after creating the table.** The repository has no script that creates or loads `video_games`. The queries use these columns: `title`, `console`, `genre`, `publisher`, `critic_score`, `total_sales`, `na_sales`, `jp_sales`, `pal_sales`, `other_sales` and `release_year`. The processed CSV has the first ten but not `release_year`; it has `release_date`, from which the year can be derived. With a table built that way from `video_games_processed.csv.csv` (header row, semicolon delimiter), all five SQL files ran without errors on PostgreSQL 16.16 and reproduced the chapter 1, 2 and 4 CSV files, and chapter 5 once the `total_sales >= 1` filter was added. The table creation was done for this check and is not part of the repository.
+**The SQL can be run only after creating the table.** The repository has no script that creates or loads `video_games`. The queries use these columns: `title`, `console`, `genre`, `publisher`, `critic_score`, `total_sales`, `na_sales`, `jp_sales`, `pal_sales`, `other_sales` and `release_year`. The processed CSV has the first ten but not `release_year`; it has `release_date`, from which the year can be derived.
+
+With a table built that way from `video_games_processed.csv.csv` (header row, semicolon delimiter), all five SQL files ran without errors on PostgreSQL 16.16. The queries reproduce the chapter 1, 2, 3, 4 and 5 CSV files. Table creation was performed for this check and is not included in the repository.
 
 **Not fully reproducible from the repository:**
-* The chapter 3 CSV has no query that generates it.
-* The chapter 5 CSV needs a filter that the SQL does not contain.
-* The original download location of the VGChartz file is not recorded, so the raw file cannot be re-obtained from this repository.
+* The original download location of the VGChartz file is not recorded, so the source file cannot be independently retrieved from its original location.
 
 **Tableau connections.** The workbook stores absolute paths from the author's computer (a `Desktop/How the World Plays/data/processed` folder and an older `Desktop/video_game_market/data/processed` folder). On another computer Tableau has to be pointed to `data/processed/`. The author reports that the workbook works with the files in this folder and with their double extension; this was not tested here, because Tableau Desktop was not available.
 
@@ -132,3 +137,4 @@ The `.csv.csv` double extension is intentional: the Tableau workbook references 
 
 * GitHub: https://github.com/NOSLEEPBEAST
 * LinkedIn: https://www.linkedin.com/in/ezequiel-gonzalez-data/
+
