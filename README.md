@@ -1,178 +1,134 @@
-# 🎮 How the World Plays
+# How the World Plays
 
-### Exploring Four Decades of Regional Gaming Preferences (1971–2024)
-
-<p align="center">
-  <img src="docs/Dashboard_Overview.png" alt="How the World Plays Dashboard Preview" width="100%">
-</p>
+### Video game sales by region, genre, console and publisher
 
 <p align="center">
-
-<a href="https://public.tableau.com/app/profile/ezequiel.gonzalez6062/viz/HowtheWorldPlays/Chapter1Dashboard?publish=yes">
-  <img src="https://img.shields.io/badge/View-Interactive%20Dashboard-E97627?style=for-the-badge&logo=tableau&logoColor=white" />
-</a>
-
-<a href="https://docs.google.com/document/d/15n2wBWIYG6s7adr9Fdsy4CaLp8NS-5N1OpgOK8Q_plE/edit?usp=drive_link">
-  <img src="https://img.shields.io/badge/Read-Case%20Study-DC3545?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" />
-</a>
-
-<a href="sql/">
-  <img src="https://img.shields.io/badge/Browse-SQL%20Queries-336791?style=for-the-badge&logo=postgresql&logoColor=white" />
-</a>
-
+  <img src="docs/Dashboard_Overview.png" alt="How the World Plays dashboard preview" width="100%">
 </p>
 
-## 💡Overview
+## Overview
 
-**How the World Plays** is an editorial-style data visualization project that explores how player preferences evolved across global markets between **1971 and 2024**.
+**How the World Plays** is an editorial-style data visualization project built on the VGChartz 2024 video game dataset. Five chapters, each with one question, move from sales over time to regional preferences, consoles, publishers and critic scores.
 
-Built using **SQL, PostgreSQL, Tableau Public, and Figma**, the project transforms over **64,000 video game records** into a narrative-driven analytical experience focused on uncovering meaningful industry trends rather than presenting isolated charts.
+The workflow is SQL (PostgreSQL) for the analysis, one CSV file per chapter as the bridge, and Tableau Public for the dashboard. The layout was planned beforehand as a wireframe in Figma (`docs/How_The_World_Plays_Wireframe.png`).
 
-Each chapter is designed to answer a specific analytical question, guiding readers from raw data to meaningful insights through visual storytelling.
+Everything in this README describes the **dataset**, not the whole industry: sales figures exist for only part of the records (see [Dataset](#dataset) and [Limitations](#limitations)).
 
----
+## Chapters and the files behind them
 
-## 🎯Objectives
+| Chapter | Question | SQL | Data used by the dashboard | Tableau worksheet |
+| --- | --- | --- | --- | --- |
+| 1 | Which year records the highest sales in the dataset, and how does that compare with release volume? | `sql/01_chapter1_golden_era.sql` | `chapter1_timeline.csv.csv` (sales and titles by release year); the sales timeline also reads `video_games_processed.csv.csv` directly | Chapter 1 - Games Released, Chapter 1 - Sales Timeline |
+| 2 | How do gaming preferences differ across global regions? | `sql/02_chapter2_regional_preferences.sql` | `chapter2_regional_heatmap.csv.csv` | Chapter 2 - Heatmap |
+| 3 | How did console generations reshape player behavior? | `sql/03_chapter3_console_generations.sql` | `chapter3_console_generations.csv.csv` | Chapter 3 - Stacked Area Chart |
+| 4 | Do all successful publishers follow the same strategy? | `sql/04_chapter4_publishers.sql` | `chapter4_publisher_landscape.csv.csv` | Chapter 4 - Publisher Landscape |
+| 5 | Do great games always become best-selling games? | `sql/05_chapter5_critics_vs_sales.sql` | `chapter5_critic_vs_sales.csv.csv` | Chapter 5 - Critical Acclaim vs Commercial Success |
 
-The project was built around four main objectives:
+How each chapter file relates to the SQL (checked against a PostgreSQL 16 table built from `video_games_processed.csv.csv`):
 
-* Explore how regional preferences shaped the global video game market.
-* Identify the historical events that defined the industry's growth.
-* Transform complex datasets into accessible visual narratives.
-* Demonstrate an end-to-end analytics workflow from SQL to dashboard design.
-
----
-
-## Dashboard Structure
-
-The dashboard is organized into five analytical chapters, each answering a different question about the evolution of the industry.
-
-| Chapter       | Question                                                |
-| ------------- | ------------------------------------------------------- |
-| **Chapter 1** | What made 2008 the greatest year in video game history? |
-| **Chapter 2** | How do gaming preferences differ across global regions? |
-| **Chapter 3** | How did console generations reshape player behavior?    |
-| **Chapter 4** | Do all successful publishers follow the same strategy?  |
-| **Chapter 5** | Do great games always become best-selling games?        |
-
----
-
-## 📈Key Insights
-
-Throughout the analysis, several patterns emerged:
-
-* The global video game market reached its historical sales peak in **2008**, despite **2009** releasing significantly more titles.
-* Japan consistently favored **Role-Playing Games**, while Western markets showed a strong preference for **Shooter** titles.
-* Every major console generation fundamentally reshaped genre popularity.
-* Rockstar Games achieved exceptional commercial performance through a remarkably small but highly successful catalog.
-* Critic scores showed only a weak relationship with commercial success, demonstrating that acclaimed games are not always best sellers.
-
----
+* **Chapter 1:** the two queries in the SQL file (sales by release year, titles by release year) give the values in `chapter1_timeline.csv.csv`.
+* **Chapter 2:** the query gives each genre's share of North America, Japan, Europe & Africa and rest-of-world sales. The CSV holds the same figures in long format (genre, region, market share).
+* **Chapter 3:** `chapter3_console_generations.csv.csv` holds total sales by console and release year (`market_year`) for nine consoles: PS, PS2, PS3, PS4, XB, X360, XOne, GC and Wii. Its 96 rows match the sum of `total_sales` by console and release year, so the data behind this chapter is sales over time per console; it contains no genre or player-behavior measures. **No query in `sql/03...` produces this file**; the three queries there give best-selling genre by console, total sales by console and number of titles by console.
+* **Chapter 4:** the file holds the 20 publishers with the highest total sales among those with at least 20 titles with sales data (first query of the SQL file). The second query (publisher quality overview) has no CSV.
+* **Chapter 5:** the file holds the titles with a critic score and at least 1 million copies sold (762 rows). That `total_sales >= 1` filter is not in the first query of the SQL file, which returns all 4,126 titles with both values. The other three queries (blockbuster masterpieces, critical darlings, Pearson correlation) have no CSV.
 
 ## Dataset
 
-| Attribute | Value                                                |
-| --------- | ---------------------------------------------------- |
-| Source    | VGChartz                                             |
-| Period    | 1971–2024                                            |
-| Games     | 64,016                                               |
-| Platforms | 81                                                   |
-| Genres    | 20                                                   |
-| Regions   | North America, Japan, Europe & Africa, Rest of World |
+| Attribute | Value |
+| --- | --- |
+| Source | VGChartz, 2024 file (download URL not recorded in the repository) |
+| Rows | 64,016 (39,798 distinct titles; one row per title and platform) |
+| Release dates | 1971-2024; 7,051 rows have no release date |
+| Rows with sales figures | 18,922 (29.6%) |
+| Rows with critic score | 6,678 (10.4%); 4,126 rows have both score and sales |
+| Years covered by the sales series | 1977-2020 |
+| Platforms / genres | 81 / 20 |
+| Sales unit | Millions of copies (total, North America, Japan, Europe & Africa, rest of world) |
 
----
+`data/raw/vg_data_dictionary.csv` describes the 14 fields. `data/processed/video_games_processed.csv.csv` contains the same 64,016 rows as the raw file, with a semicolon delimiter and one corrected developer name.
 
-## 🔍Methodology
+## Key findings
 
-The project follows a SQL-first workflow, separating data preparation from visualization to create reproducible chapter-specific datasets.
+All figures come from the files in this repository and refer to titles with the relevant data.
 
-```text
- Raw Dataset
-      ↓
- Wireframe creation in Figma
-      ↓
- PostgreSQL
-      ↓
- SQL Analysis
-      ↓
- Chapter-specific CSV Files
-      ↓
- Tableau Public
-      ↓
- Final Interactive Dashboard
-```
+* **2008 is the year with the highest sales in the dataset** (538.1M copies), ahead of 2009 (495.4M). 2009 has more titles than 2008: 4,360 against 2,936 (1,753 against 1,626 among titles with sales).
+* **Japan's largest genre is Role-Playing** (18.98% of Japanese sales; about 5% elsewhere). **Shooter is 4.94% of sales in Japan, against 15.79% in North America and 16.94% in Europe & Africa.** In North America, Europe & Africa and the rest of the world, Sports and Action lead and Shooter is third.
+* **Best-selling console-genre combinations:** PS2 Sports (266.4M), X360 Shooter (231.4M) and PS3 Action (191.7M). In the chapter 3 file, total sales by console are PS2 1,025.4M, X360 859.4M, PS3 839.0M, PS 546.2M, PS4 539.9M, Wii 458.9M, XOne 269.0M, XB 232.0M and GC 119.3M.
+* **Rockstar Games has the highest average sales per title** among the 137 publishers with at least 20 titles with sales: 2.58M across 93 titles. The next is Microsoft Studios, with 1.35M.
+* **Critic scores and sales show a weak positive association**: r = 0.28 across the 4,126 titles with both values, and r = 0.25 in the 762 titles of the chapter 5 file. The data show association only.
 
-The editorial layout and visual planning were designed beforehand in Figma before being implemented in Tableau.
-
----
-
-## 🛠️Tech Stack
-
-* SQL
-* PostgreSQL
-* Tableau Public
-* Figma
-* Git
-* GitHub
-
----
-
-## 📂Repository Structure
+## Repository structure
 
 ```text
 How-the-World-Plays/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── docs/
-│   ├── How_The_World_Plays_Wireframe.png
-│   ├── Dashboard_Overview.png
-│   ├── chapter1.png
-│   ├── chapter2.png
-│   ├── chapter3.png
-│   ├── chapter4.png
-│   └── chapter5.png
-│
-├── exports/
-│   └── How_The_World_Plays_CaseStudy.pdf
-│
-├── sql/
-│   ├── 01_chapter1_golden_era.sql
-│   ├── 02_chapter2_regional_preferences.sql
-│   ├── 03_chapter3_console_generations.sql
-│   ├── 04_chapter4_publishers.sql
-│   └── 05_chapter5_critics_vs_sales.sql
-│
-├── tableau/
-│   └── how_the_world_plays.twb
-│
-└── README.md
+|
++-- README.md
+|
++-- data/
+|   +-- raw/
+|   |   +-- vgchartz-2024.csv                 original file (comma-separated)
+|   |   +-- vg_data_dictionary.csv            description of the 14 fields
+|   +-- processed/
+|       +-- video_games_processed.csv.csv     full dataset, semicolon-separated
+|       +-- chapter1_timeline.csv.csv         chapter 1 data
+|       +-- chapter2_regional_heatmap.csv.csv chapter 2 data
+|       +-- chapter3_console_generations.csv.csv  chapter 3 data
+|       +-- chapter4_publisher_landscape.csv.csv  chapter 4 data
+|       +-- chapter5_critic_vs_sales.csv.csv  chapter 5 data
+|
++-- sql/
+|   +-- 01_chapter1_golden_era.sql            ... one file per chapter (01 to 05)
+|
++-- tableau/twb/
+|   +-- How the World Plays.twb               Tableau workbook (6 worksheets, 1 dashboard)
+|   +-- ~How the World Plays__*.twbr          temporary files generated by Tableau
+|
++-- docs/
+|   +-- How_The_World_Plays_Wireframe.png     Figma wireframe
+|   +-- Dashboard_Overview.png                preview used above
+|   +-- Dashboard_Hero.png, Dashboard_Ending.png
+|   +-- Dashboard_Chapter1.png ... 5.png      chapter screenshots
+|   +-- Dashboard_Chapter1-2.png ... 5-5.png  second screenshot of each chapter
+|
++-- exports/
+    +-- How_The_World_Plays_CaseStudy.pdf     case study document
 ```
-## 📄 Additional Documentation
 
-This repository includes additional resources that complement the interactive dashboard:
+The `.csv.csv` double extension is intentional: the Tableau workbook references the files with those names, so they were kept.
 
-* **Project Case Study (PDF)** — A concise overview of the project's objectives, workflow, design decisions, and analytical process.
+## How to explore
 
-These resources are intended to provide additional context beyond the interactive dashboard and demonstrate both the analytical workflow and the final presentation.
+1. **Without installing anything:** the screenshots in `docs/` show every chapter, and `exports/How_The_World_Plays_CaseStudy.pdf` is the written case study.
+2. **The SQL:** each file in `sql/` is one chapter. They are PostgreSQL queries on a table named `video_games` (see below).
+3. **The Tableau workbook:** `tableau/twb/How the World Plays.twb` was saved with Tableau 2026.2 (build 20262.26.0603.1643). It reads the six chapter CSV files and `video_games_processed.csv.csv`, all from `data/processed/`.
 
----
+## Reproducibility
 
-📀 Preview
+**Explorable with the files included:** screenshots, case study PDF, workbook, data and SQL.
 
+**The SQL can be run only after creating the table.** The repository has no script that creates or loads `video_games`. The queries use these columns: `title`, `console`, `genre`, `publisher`, `critic_score`, `total_sales`, `na_sales`, `jp_sales`, `pal_sales`, `other_sales` and `release_year`. The processed CSV has the first ten but not `release_year`; it has `release_date`, from which the year can be derived. With a table built that way from `video_games_processed.csv.csv` (header row, semicolon delimiter), all five SQL files ran without errors on PostgreSQL 16.16 and reproduced the chapter 1, 2 and 4 CSV files, and chapter 5 once the `total_sales >= 1` filter was added. The table creation was done for this check and is not part of the repository.
 
-https://github.com/user-attachments/assets/60a80d8e-f3d3-48cd-a89f-c524ba9422f2
+**Not fully reproducible from the repository:**
+* The chapter 3 CSV has no query that generates it.
+* The chapter 5 CSV needs a filter that the SQL does not contain.
+* The original download location of the VGChartz file is not recorded, so the raw file cannot be re-obtained from this repository.
 
+**Tableau connections.** The workbook stores absolute paths from the author's computer (a `Desktop/How the World Plays/data/processed` folder and an older `Desktop/video_game_market/data/processed` folder). On another computer Tableau has to be pointed to `data/processed/`. The author reports that the workbook works with the files in this folder and with their double extension; this was not tested here, because Tableau Desktop was not available.
 
+## Limitations
+
+* **Sales coverage is partial.** Only 18,922 of 64,016 rows (29.6%) have sales figures. The sales series, regional shares and console and publisher rankings use those rows. Results describe this dataset (VGChartz estimates), not the whole video game market.
+* **Critic scores are scarcer.** 6,678 rows have a score and 4,126 have both score and sales. The chapter 5 file covers only the 762 titles that sold at least 1M copies.
+* **Release dates.** 7,051 rows have no release date and cannot appear in year-based charts. The 1971-2024 range refers to release dates; the sales series runs from 1977 to 2020.
+* **Rows are platform releases.** A game released on several platforms appears once per platform, so counts are not counts of unique games.
+* **Chapter 3 `launch_year`.** In the chapter 3 file, `launch_year` is the earliest release year found for each console in the dataset. For PS (1986), PS3 (2000) and Wii (2000) it differs from the first year with sales (1994, 2006 and 2006): those rows come from titles with dates such as 1986-01-01 or 2000-12-31 that precede the real launch. Charts that use `launch_year` for those three consoles inherit that offset.
+* **Chapter 3 coverage.** It includes nine consoles, not every platform in the dataset.
+* **Association, not causation.** The critic-score and sales figures describe a relationship; they do not explain it.
+* **Texts written outside this README.** The case study PDF, the dashboard texts and the screenshots were produced separately. Where they word a finding more broadly than this README (for example about "the industry", Shooter in Western markets or console generations), the figures calculated here from the CSV files apply.
 
 ## Author
 
-**Ezequiel Gonzalez**
+**Ezequiel Gonzalez**, junior data and reporting analyst (Diplomatura en Bases de Datos, UTN FRBA).
 
-Data Analyst passionate about transforming data into meaningful insights through SQL, data visualization, and analytical storytelling.
-
-* GitHub:https://github.com/arielezequielwork
-* LinkedIn:https://www.linkedin.com/in/ezequiel-gonzalez-data/
-
+* GitHub: https://github.com/NOSLEEPBEAST
+* LinkedIn: https://www.linkedin.com/in/ezequiel-gonzalez-data/
