@@ -13,6 +13,8 @@
 
 The workflow is SQL (PostgreSQL) for the analysis, one CSV file per chapter as the bridge, and Tableau Public for the dashboard. The layout was planned beforehand as a wireframe in Figma (`docs/How_The_World_Plays_Wireframe.png`).
 
+**Explore the interactive dashboard:** [How the World Plays — Tableau Public](https://public.tableau.com/app/profile/ezequiel.gonzalez6062/viz/HowtheWorldPlays/Chapter1Dashboard)
+
 Everything in this README describes the **dataset**, not the whole industry: sales figures exist for only part of the records (see [Dataset](#dataset) and [Limitations](#limitations)).
 
 ## Chapters and the files behind them
